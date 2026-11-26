@@ -1,0 +1,28 @@
+<h1>Hacker editor</h1>
+<p id="text"></p>
+<script>
+
+let text = document.getElementById("text")
+let hack = ""
+let hack_text = "Hack specific people(\n	Mael\n	Dominik\n	Endre\n)\nBank(all).sendMe($500)"
+document.addEventListener("keydown", function(event){
+	if(hack.length<hack_text.length){
+		hack = hack + hack_text[hack.length]
+		text.textContent = hack
+	}
+})
+
+</script>
+
+<style>
+
+body{
+	background-color: black;
+	color: lightgreen;
+}
+#text{
+	white-space: pre-wrap;
+	font family: monospace;
+}
+
+</style>
