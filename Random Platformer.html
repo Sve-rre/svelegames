@@ -1,6 +1,14 @@
 <div id="you"></div>
 <div id="floor"></div>
 <div id="box1"></div>
+<div id="box2"></div>
+<div id="ghost"></div>
+<div id="box3"></div>
+<div id="box4"></div>
+<div id="box5"></div>
+<div id="box6"></div>
+<div id="killbrick1"></div>
+
 <p id="stats"></p>
 <style>
 
@@ -15,7 +23,7 @@
 }
 
 #floor{
-    background-color: red;
+    background-color: black;
     position: fixed;
     width: 100%;
     height: 100px;
@@ -34,6 +42,69 @@
     height: 100px;
     left: var(--box1x);
     bottom: var(--box1y);
+}
+
+#box2{
+    background-color: orange;
+    position: fixed;
+    width: 300px;
+    height: 50px;
+    left: var(--box2x);
+    bottom: var(--box2y);
+}
+
+#ghost{
+    background-color: blue;
+    position: fixed;
+    width: 150px;
+    height: 30px;
+    left: var(--ghostx);
+    bottom: var(--ghosty);
+}
+
+#box3{
+    background-color: pink;
+    position: fixed;
+    width: 100px;
+    height: 100px;
+    left: var(--box3x);
+    bottom: var(--box3y);
+}
+
+#box4{
+    background-color: green;
+    position: fixed;
+    width: 74px;
+    height: 89px;
+    left: var(--box4x);
+    bottom: var(--box4y);
+}
+
+#box5{
+    background-color: turquoise;
+    position: fixed;
+    width: 200px;
+    height: 50px;
+    left: var(--box5x);
+    bottom: var(--box5y);
+}
+
+#box6{
+    background-color: purple;
+    position: fixed;
+    width: 50px;
+    height: 50px;
+    left: var(--box6x);
+    bottom: var(--box6y);
+}
+
+#killbrick1{
+    background-color: red;
+    position: fixed;
+    width: 100px;
+    height: 20px;
+    left: var(--killbrick1x);
+    bottom: var(--killbrick1y);
 }
 
 </style>
@@ -73,6 +144,13 @@ moveY(0)
 
 let collideables = []
 collideables.push("floor")
+collideables.push("box1")
+collideables.push("box2")
+collideables.push("ghost")
+collideables.push("box3")
+collideables.push("box4")
+collideables.push("box5")
+collideables.push("box6")
 
 let speedx = 0
 let speedy = 0
@@ -98,16 +176,17 @@ function touchingany(){
     return(touchingvar)
 }
 
+
 function platformer(){
     falling+=1
     if(keys["ArrowUp"] && falling<3){
-        speedy = 15
+        speedy = 18
     }
     if(keys["ArrowRight"]){
-        speedx = 10
+        speedx = 15
     }
     if(keys["ArrowLeft"]){
-        speedx = -10
+        speedx = -15
     }
     speedx*=0.8
     if(Math.abs(speedx)<1){
@@ -117,19 +196,29 @@ function platformer(){
 
     for(let i = 0; i<Math.abs(speedx); i++){
         moveX(Math.abs(speedx)/speedx)
-        if(touchingany()){
+        if(touchingany() || screen.width-20<x || x<20){
             moveX(Math.abs(speedx)/speedx*-1)
+            speedx=0
         }
     }
     for(let i = 0; i<Math.abs(speedy); i++){
         moveY(Math.abs(speedy)/speedy)
         if(touchingany()){
+            if(touching("you", "ghost") && speedy<0){
+                ghosttext.textContent = "Haha you thought"
+            } else {
             moveY(Math.abs(speedy)/speedy*-1)
             if(speedy<0){
                 falling = 0
             }
             speedy = 0
+            }
         }
+    }
+
+    if(touching("you", "killbrick1")){
+        x = 50
+        y = 100
     }
 
     requestAnimationFrame(platformer)
@@ -139,8 +228,6 @@ platformer()
 let statsJS = ""
 let statstxt = document.getElementById("stats")
 let statslist = []
-statslist.push("Hey")
-statslist.push("Hello")
 
 statsJS = ""
 for(let i = 0; i<statslist.length; i++){
@@ -154,7 +241,7 @@ function updateText(){
 
     statslist.push("Y speed: " + speedy)
     statslist.push("X speed: " + speedx)
-    statslist.push(touching("you", "floor"))
+    statslist.push("Lines of code: " + "300" + ", sorry I just like to have the count")
 
     statsJS = ""
     for(let i = 0; i<statslist.length; i++){
@@ -165,5 +252,51 @@ function updateText(){
     requestAnimationFrame(updateText)
 }
 updateText()
+
+function random(min, max){
+    return(Math.floor(Math.random()*(max-min+1))+min)
+}
+
+
+let box1x = random(100, 1366)
+let box1y = 100
+toCss("--box1x", box1x)
+toCss("--box1y", box1y)
+
+let box2x = random(0, 1366)
+let box2y = 200
+toCss("--box2x", box2x)
+toCss("--box2y", box2y)
+
+let ghostx = random(0, 1366)
+let ghosty = 250
+toCss("--ghostx", ghosty)
+toCss("--ghosty", ghosty)
+let ghosttext = document.getElementById("ghost")
+
+let box3x = random(0, 1366)
+let box3y = 300
+toCss("--box3x", box3x)
+toCss("--box3y", box3y)
+
+let box4x = random(0, 1366)
+let box4y = 400
+toCss("--box4x", box4x)
+toCss("--box4y", box4y)
+
+let box5x = random(0, 1366)
+let box5y = random(150, 400)
+toCss("--box5x", box5x)
+toCss("--box5y", box5y)
+
+let box6x = random(0, 1366)
+let box6y = random(150, 300)
+toCss("--box6x", box6x)
+toCss("--box6y", box6y)
+
+let killbrick1x = random(0, 1366)
+let killbrick1y = 100
+toCss("--killbrick1x", killbrick1x)
+toCss("--killbrick1y", killbrick1y)
 
 </script>
