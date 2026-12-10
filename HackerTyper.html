@@ -1,28 +1,71 @@
-<h1>Hacker editor</h1>
 <p id="text"></p>
+
 <script>
 
 let text = document.getElementById("text")
-let hack = ""
-let hack_text = "Hack specific people(\n	Mael\n	Dominik\n	Endre\n)\nBank(all).sendMe($500)"
-document.addEventListener("keydown", function(event){
-	if(hack.length<hack_text.length){
-		hack = hack + hack_text[hack.length]
-		text.textContent = hack
-	}
+text.textContent = ""
+let textJs = ""
+
+list = []
+list.push("General file:SveleHack;")
+list.push("Connect /::web")
+list.push("Import MoneyTransferScript.py")
+list.push("Import MoneyTransferFunction.js")
+list.push("Import folder:(ipAdress)")
+list.push("")
+list.push("let obtainer = []")
+list.push("Transfer currency(NOK), reciever:(Sverre Tresselt), obtainer:(")
+list.push("    Nikolai")
+list.push("    Dominik")
+list.push("    Endre")
+list.push("),TransferAmount(obtainer[i].currencyIn(NOK))")
+list.push("")
+list.push("Contents(My fire virus){")
+list.push("    Import rat.py")
+list.push("    Rat.connect(Main, Sverre Tresselt)")
+list.push("    Virus:worm;")
+list.push("}")
+list.push("Let Interactables[all] = download(My fire virus).onDevide[obtainer]")
+list.push("Run: My fire virus;")
+list.push("")
+list.push("let window = document.getElementById('window')")
+list.push("<style>")
+list.push("body{")
+list.push("    background-color:darkred;")
+list.push("}")
+list.push("</style>")
+list.push("window.textContent = 'You have been hacked'")
+list.push("")
+list.push("Import DarkWeb connection")
+list.push("List(Item:Main.soul;, Price:$10;)")
+list.push("When purchased: target('buyer'), open file:SveleHack;")
+list.push("")
+list.push("Import extremeCrash.exe")
+list.push("extremeCrash(device:main; strength:bomb-crash;)")
+
+maxText = ""
+for(let i = 0; i<list.length; i++){
+    maxText = maxText + list[i] + "\n"
+}
+
+addEventListener("keydown",function(event){
+    if(textJs.length < maxText.length)
+	textJs = textJs + maxText[textJs.length]
+    text.textContent = textJs
 })
 
 </script>
 
+
 <style>
 
 body{
-	background-color: black;
-	color: lightgreen;
+    background-color:black;
+    color:lightgreen;
 }
+
 #text{
-	white-space: pre-wrap;
-	font family: monospace;
+    white-space: pre-wrap;
 }
 
 </style>
