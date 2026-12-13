@@ -1,3 +1,5 @@
+<!--Disse HTML elementene som heter <div> er for å få ting til å komme opp på skjermen-->
+<!--Hvis vi tar vekk de, blir alle boksene vekke-->
 <div id="you"></div>
 <div id="floor"></div>
 <div id="box1"></div>
@@ -8,20 +10,33 @@
 <div id="box5"></div>
 <div id="box6"></div>
 <div id="killbrick1"></div>
+<div id="coincontainer">
+    <div id="coin"></div>
+</div>
+
+<!--Denne <p>-taggen er for å få ting som fps og sånne stats på skjermen-->
 
 <p id="stats"></p>
-<style>
+<style> /* ˇˇˇCSSˇˇˇ */
+
+/*Dette er css koden.*/
+/*Uten denne blir alle blokkene usynelige og de har ingen hitbox*/
 
 #you{
+    /*Farge på boksene*/
     background-color: blue;
+    /*Disse er for å være mer nøyaktig på hvor blokkene blir plassert*/
     position: fixed;
     transform: translate(-50%, -50%);
+    /*Disse lager størrelsen på figurene*/
     width: 50px;
     height: 50px;
+    /*Dette plaserer figurene. De får variablene sendt fra js*/
     left: var(--x);
     bottom: var(--y);
 }
-
+/*Resten er det samme som den taggen over*/
+/*Jeg mener css er som tysk, å lese det er lettere enn å skrive det, så jeg tror du forstår det som står der, spesielt width og height*/
 #floor{
     background-color: black;
     position: fixed;
@@ -32,6 +47,7 @@
 }
 
 #stats{
+    /*Gjør at "\n" kan skubbe tekst ned en linje*/
     white-space: pre-line;
 }
 
@@ -107,15 +123,38 @@
     bottom: var(--killbrick1y);
 }
 
+#coincontainer{
+    left: var(--coinx);
+    bottom: var(--coiny);
+    position: fixed;
+}
+
+#coin{
+    background-color: yellow;
+    width: 40px;
+    height: 25px;
+    border-radius: 50%; /* Gjør formen om til en sirkel, siden width og height ikke er lik så blir den en oval. */
+    transform: rotate(var(--coindeg)); /* Mynten roterer basert på en js variabel som konstant blir endret på, sånn at den snur */
+    visibility: var(--coinvisability); /* Gjør at mynten forsvinner når du tar den. Igjen, den er linket til en js variabel */
+}
+
 </style>
 
-<script>
+<script> /* ˇˇˇJavascriptˇˇˇ */
 
+/*Funksjon for å sjekke om to objekter er i kontakt*/
+/*if(touching("you", "another undefined object"))*/
 function touching(A, B){
+    /*får figur-høyde sendt fra css*/
     let a = document.getElementById(A).getBoundingClientRect()
     let b = document.getElementById(B).getBoundingClientRect()
 
+    /*Return sier om funksjonen er false eller true*/
     return(
+        /*Touching bruker aabb system og sjekker om boksene er ani*/
+        /*Men den regner areal basert på omkrets, så hvis en figur har hull, så tror funksjonen at den ikke har hull*/
+
+        /*Jeg trengte en liten rettelse fra chatgpt på aabb systemet her, fordi jeg var litt rusty*/
         a.left < b.right &&
         a.right > b.left &&
         b.top < a.bottom &&
@@ -123,64 +162,90 @@ function touching(A, B){
     )
 }
 
+/*funksjon som forkorter å sende verdier to css sånn som variablene*/
 function toCss(id, value){
     document.documentElement.style.setProperty(id, value)
 }
 
+/*endrer x og oppdaterer css samtiding*/
 function moveX(pos){
     x+=pos
     toCss("--x", x + "px")
 }
-
+/*Samme men for y*/
 function moveY(pos){
     y+=pos
     toCss("--y", y + "px")
 }
+
+/*Setter x og y og bruker move(0) for å oppdatere css uten å flytte figuren*/
 
 let x = 50
 let y = 100
 moveX(0)
 moveY(0)
 
+/*En liste med objekter som har hitbox, ta vekk en fra listen og det objektet har ikke hitbox lenger*/
 let collideables = []
-collideables.push("floor")
-collideables.push("box1")
-collideables.push("box2")
+collideables.push("floor") /* Floor har nå hitbox */
+collideables.push("box1") /* Box1 har nå hitbox */
+collideables.push("box2") /* også videre */
 collideables.push("ghost")
 collideables.push("box3")
 collideables.push("box4")
 collideables.push("box5")
 collideables.push("box6")
 
+/*Definerer variabler som blir brukt til platformer funksjonen*/
 let speedx = 0
 let speedy = 0
 let falling = 0
 let keys = {}
 
+/*Disse to (addEventListener) holder en liste med hvilke knapper som blir trykt, trykk ned f.eks pil opp og keys["ArrowUp"] blir true*/
+
 addEventListener("keydown", function(event){
     keys[event.key] = true
 })
+/*Og hvis du slipper pil opp, blir keys["ArrowUp"] false*/
 addEventListener("keyup", function(event){
     keys[event.key] = false
 })
 
+/*varialber til "touchingany" funksjon*/
 let touchingvar = false
+let touchingamount = 0
 
+/*istedenfor å sjekke if(touching("you", "box1") && touching("you", "box2") && touching("you", "box3")) bruker jeg touchingany()*/
+/*Den sjekker hvert objekt i listen om du er i kontakt med den.*/
 function touchingany(){
     touchingvar = false
+    touchingamount = 0
     for(let i = 0; i<collideables.length; i++){
         if(touching("you", collideables[i])){
             touchingvar = true
+            touchingamount+=1
         }
     }
     return(touchingvar)
 }
 
+/*Gjør at killbricken kan få tekst, den knytter js og html gjennom id*/
 
+let killbrick1text = document.getElementById("killbrick1")
+
+/* Coins */
+let coins = Number(localStorage.getItem("coins")) || 0 /* Oppretter coins variabel, hvis nettsiden har lagret browserdata på maskinen din, sett coins til dataen den lagret, hvis ikke sett coins til 0 */
+let cointaken = 0 /* Sjekker om du har tatt en coin sånn at du ikke tar den flere ganger */
+
+/*Platformer funksjon!*/
 function platformer(){
     falling+=1
-    if(keys["ArrowUp"] && falling<3){
-        speedy = 18
+
+    /*if(keys[]) setter akselerasjonen eller hastigheten du beveger deg i*/
+    /*Jeg tror du skjønner hva de ulike Arrows gjør*/
+    if(keys["ArrowUp"] && falling<6){
+        speedy = 15
     }
     if(keys["ArrowRight"]){
         speedx = 15
@@ -192,111 +257,158 @@ function platformer(){
     if(Math.abs(speedx)<1){
         speedx=0
     }
+    /*Synker farten din på y-aksen, tyngdekraft*/
     speedy -=1
 
-    for(let i = 0; i<Math.abs(speedx); i++){
-        moveX(Math.abs(speedx)/speedx)
-        if(touchingany() || screen.width-20<x || x<20){
-            moveX(Math.abs(speedx)/speedx*-1)
-            speedx=0
+    /*Bevegelse-script for x aksen*/
+    for(let i = 0; i<Math.abs(speedx); i++){ /*Loop for x-aksen*/
+        moveX(Math.abs(speedx)/speedx) /*Hvis speedx er positivt, flytt 1px loopet sånn at når du kolliderer mer smooth hvis speedx er negativt flytt -1px*/
+        if(touchingany() || screen.width-20<x || x<20){ /*Sjekker om du er ani et objekt eller enden av veggen din. Du vil ikke gå utenfor mappet. DU. KOMMER. ALDRI. TILBAKE. Jeg vet ikke hvorfor. Ett eller annet med HTML tolker objekter som forsvinner utenfor scenen.*/
+            moveX(Math.abs(speedx)/speedx*-1) /*Flytter deg tilbake etter du kræsjer*/
+            speedx=0 /*Reseter hastigheten for å få vekk bugs*/
         }
     }
-    for(let i = 0; i<Math.abs(speedy); i++){
-        moveY(Math.abs(speedy)/speedy)
+    for(let i = 0; i<Math.abs(speedy); i++){  /*Loop for y-aksen*/
+        moveY(Math.abs(speedy)/speedy) /*Flytter på samme måte som x aksen*/
         if(touchingany()){
-            if(touching("you", "ghost") && speedy<0){
-                ghosttext.textContent = "Haha you thought"
-            } else {
-            moveY(Math.abs(speedy)/speedy*-1)
-            if(speedy<0){
+            if(touching("you", "ghost") && speedy<0){ /*Masse greier for å ikke sitte fast når du faller gjennom ghost og sitter deg fast inni en annen blokk*/
+                if(touchingany() && !touchingamount == 2){ /*Dette her er det samme som det under } else {, jeg forklarer under der*/
+                    moveY(Math.abs(speedy)/speedy*-1)
+                    if(speedy<0){
+                        falling = 0
+                    }
+                    speedy = 0
+                } else { /* Ikke denne } else {, neste */
+                    ghosttext.textContent = "Haha you thought" /*Lar blokken le av deg*/
+                }
+
+            } else { /* Her forklarer jeg det jeg lovde */
+            moveY(Math.abs(speedy)/speedy*-1) /*flytter deg tilbkae*/
+            if(speedy<0){ /*gjør at du har lov til å håppe hvis du står på en blokk, ikke slår hodet deg i det i et hopp*/
                 falling = 0
             }
-            speedy = 0
+            speedy = 0 /*resetter speed, ingen bugs*/
             }
         }
     }
 
-    if(touching("you", "killbrick1")){
-        x = 50
-        y = 100
+    if(touchingany()){
+        if(1 < touchingamount){ /*Hvis du sitter fast må du dø, vi må avlive dyr som lider!*/
+            x=50
+            y=100
+        }
     }
 
-    requestAnimationFrame(platformer)
+    if(touching("you", "killbrick1")){ /*Killbrick dreper deg*/
+        x = 50
+        y = 100
+        toCss("--x", x)
+        toCss("--y", y)
+        killbrick1text.textContent = "y u ded" /* Killbrick kommenterer på at du døde */
+    }
+
+    if(touching("you", "coin") && cointaken == 0){ /* Du er ani coin! Hva skjer da? */
+        coins+=1 /* Du får +1 coin */
+        cointaken = 1 /* Nå vet spillet at du har tatt en coin, nå tar du ikke flere med uhell! */
+        localStorage.setItem("coins", coins) /* Lagrer coins på localStorage */
+        toCss("--coinvisability", "hidden") /* Sender beskjed til css at den variabelen som kontrolerer visability til coin skal opptatere. */
+    }
+
+    requestAnimationFrame(platformer) /*Gjør at funksjonen kan loope*/
 }
-platformer()
+platformer() /*Starter loopen*/
 
-let statsJS = ""
-let statstxt = document.getElementById("stats")
-let statslist = []
+/* Her er variablene til funksjonen stats, det er det som står på toppen av skjermen din. Fps, coins, speed, linjer med kode */
+let statsJS = "" /* Variabelen som oppdaterer seg for hver stat */
+let statstxt = document.getElementById("stats") /* connecter id til HTML */
+let statslist = [] /* Oppretter listen til stats */
 
-statsJS = ""
-for(let i = 0; i<statslist.length; i++){
-    statsJS = statsJS + statslist[i] + "\n"
+/* før vi har funksjonen til stats, hva burde vi gjøre? Lage en FPS counter selvfølgelig!!! */
+let fps = 0 
+let fpscount = 0
+
+/*Setter fps til det den har telt opp og resetter tellingen*/
+/*Jeg glemte hva setInterval het, så jeg trengte litt hjelp fra google ai*/
+/*Men det har ikke noe å si fordi fps-count er ikke viktig for spillet, bare fordi jeg skulle sjekke om det runnet på 60 fps*/
+let fpsloop = setInterval(() => {
+    fps = fpscount
+    fpscount = 0
+}, 1000)
+
+/*Teller fps*/
+function fpscounter(){
+    fpscount+=1
+    requestAnimationFrame(fpscounter)
 }
-statstxt.textContent = statsJS
+fpscounter()
 
-function updateText(){
+
+function updateText(){ /*Funksjon som får teksten (stats) opp på skjermen*/
 
     statslist = []
 
+    /*Dette blir med i statsene*/
     statslist.push("Y speed: " + speedy)
     statslist.push("X speed: " + speedx)
-    statslist.push("Lines of code: " + "300" + ", sorry I just like to have the count")
+    statslist.push("Lines of code: " + "414" + ", sorry I just like to have the count")
+    statslist.push("Fps: " + fps)
+    statslist.push("Coins: " + coins)
 
-    statsJS = ""
-    for(let i = 0; i<statslist.length; i++){
-        statsJS = statsJS + statslist[i] + "\n"
+    statsJS = "" /* Reseter variabelen til bruk for å legge til alt i listene til en verdi */
+    for(let i = 0; i<statslist.length; i++){ /* Loop funksjon som js bruker */
+        statsJS = statsJS + statslist[i] + "\n" /* "\n" får tekst til å hoppe ned en linje */
     }
-    statstxt.textContent = statsJS
+    statstxt.textContent = statsJS /* Der bruker vi telleren til å overføre sin verdi til variabelen knyttet til HTML */
 
     requestAnimationFrame(updateText)
 }
 updateText()
 
-function random(min, max){
+function random(min, max){ /* Lager en random funksjon som er lettere enn javascript sin helt forferdelige rng. Her er Python heldig med random.randint(1, 10)! */
     return(Math.floor(Math.random()*(max-min+1))+min)
 }
 
+/*Gir boksene tilfeldig position*/
+/* Den første verdien i toCss(), den inni "" er variablen css får og den til høyre for den er veriden til variablen som css får */
+toCss("--box1x", random(100, 1366)) /*Sender x variabel til css*/
+toCss("--box1y", 100) /*Sender y variabel til css*/
 
-let box1x = random(100, 1366)
-let box1y = 100
-toCss("--box1x", box1x)
-toCss("--box1y", box1y)
+toCss("--box2x", random(0, 1366))
+toCss("--box2y", 200)
 
-let box2x = random(0, 1366)
-let box2y = 200
-toCss("--box2x", box2x)
-toCss("--box2y", box2y)
+toCss("--ghostx", random(0, 1366))
+toCss("--ghosty", 250)
+let ghosttext = document.getElementById("ghost") /* Lar ghostblock displaye "HAHAHA you thought", knytter HTML id. */
 
-let ghostx = random(0, 1366)
-let ghosty = 250
-toCss("--ghostx", ghosty)
-toCss("--ghosty", ghosty)
-let ghosttext = document.getElementById("ghost")
+toCss("--box3x", random(0, 1366))
+toCss("--box3y", 300)
 
-let box3x = random(0, 1366)
-let box3y = 300
-toCss("--box3x", box3x)
-toCss("--box3y", box3y)
+toCss("--box4x", random(0, 1366))
+toCss("--box4y", 400)
 
-let box4x = random(0, 1366)
-let box4y = 400
-toCss("--box4x", box4x)
-toCss("--box4y", box4y)
+toCss("--box5x", random(0, 1366))
+toCss("--box5y", random(150, 400))
 
-let box5x = random(0, 1366)
-let box5y = random(150, 400)
-toCss("--box5x", box5x)
-toCss("--box5y", box5y)
+toCss("--box6x", random(0, 1366))
+toCss("--box6y", random(150, 300))
 
-let box6x = random(0, 1366)
-let box6y = random(150, 300)
-toCss("--box6x", box6x)
-toCss("--box6y", box6y)
+toCss("--killbrick1x", random(0, 1366))
+toCss("--killbrick1y", 100)
 
-let killbrick1x = random(0, 1366)
-let killbrick1y = 100
-toCss("--killbrick1x", killbrick1x)
-toCss("--killbrick1y", killbrick1y)
+toCss("--coinx", random(0, 1366))
+toCss("--coiny", 500)
+
+/* La mynten rotere! */
+let deg = 0 /* Variabel til rotationsystemet. Denne går oppover hele tiden for å rotere coinen! */
+function rotatecoin(){
+    deg+=3 /* Variabeø Øker, coin roterer. */
+    toCss("--coindeg", deg + "deg") /* Nå vet css at coin har rotert seg. Variabler er knyttet fra js til css */
+    requestAnimationFrame(rotatecoin) /* Lar denne funksjonen kjøre for alltid */
+}
+rotatecoin() /* Kjører funksjon */
 
 </script>
+<!-- Vell dette tok lang tid. -->
+<!-- Vet ikke hva som tok lengst. Kommentarene eller selve koden. -->
+<!-- Jaja, håper kommentarene forklarer godt! -->
+<!-- Takk for meg! -->
