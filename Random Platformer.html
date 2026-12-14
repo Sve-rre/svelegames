@@ -244,13 +244,13 @@ function platformer(){
 
     /*if(keys[]) setter akselerasjonen eller hastigheten du beveger deg i*/
     /*Jeg tror du skjønner hva de ulike Arrows gjør*/
-    if(keys["ArrowUp"] && falling<6){
+    if((keys["ArrowUp"] || keys["w"]) && falling<6){
         speedy = 15
     }
-    if(keys["ArrowRight"]){
+    if((keys["ArrowRight"] || keys["d"])){
         speedx = 15
     }
-    if(keys["ArrowLeft"]){
+    if((keys["ArrowLeft"] || keys["a"])){
         speedx = -15
     }
     speedx*=0.8
