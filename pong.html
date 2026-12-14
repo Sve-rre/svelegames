@@ -1,0 +1,254 @@
+<div id="you"></div>
+<div id="enemy"></div>
+<div id="square"></div>
+<div id="bottom"></div>
+<div id="top"></div>
+
+<h1 id="score"></h1>
+<p id="stats"></p>
+<p id="title">Pong by Sverre</p>
+
+<style>
+
+#you{
+    width: 40px;
+    height: 100px;
+    background-color: white;
+    bottom: var(--y);
+    right: 0px;
+    position: fixed;
+}
+
+body{
+    background-color: black;
+}
+
+#square{
+    width: 16px;
+    height: 16px;
+    position: fixed;
+    background-color: white;
+    left: var(--xs);
+    bottom: var(--ys);
+}
+
+#stats{
+    white-space: pre-line;
+    color: white;
+}
+
+#enemy{
+    width: 40px;
+    height: 100px;
+    background-color: white;
+    bottom: var(--ye);
+    left: 0px;
+    position: fixed;
+}
+
+#bottom{
+    bottom: 0px;
+    width: 100%;
+    height: 5px;
+    background-color: white;
+    position: fixed;
+}
+
+#top{
+    top: 0px;
+    width: 100%;
+    height: 5px;
+    background-color: white;
+    position: fixed;
+}
+
+#score{
+    color: white;
+    left: 50%;
+    position: fixed;
+    transform: translate(-50%, -50%);
+}
+
+#title{
+    color: white;
+    left: 50%;
+    top: 25px;
+    position: fixed;
+    transform: translate(-50%, 0%);
+}
+
+</style>
+
+<script>
+
+let y = 384
+let ye = 384
+toCss("--y", y)
+let keys = {}
+
+addEventListener("keydown", function(event){
+    keys[event.key] = true
+})
+
+addEventListener("keyup", function(event){
+    keys[event.key] = false
+})
+
+function toCss(id, value){
+    document.documentElement.style.setProperty(id, value)
+}
+
+function pong(){
+    if(keys["ArrowUp"]){
+        if(y<660){
+            y+=10
+        }
+    }
+    if(keys["ArrowDown"]){
+        if(10<y){
+            y-=10
+        }
+    }
+
+    if(keys["w"]){
+        if(ye<660){
+            ye+=10
+        }
+    }
+    if(keys["s"]){
+        if(10<ye){
+            ye-=10
+        }
+    }
+
+    toCss("--y", y)
+    toCss("--ye", ye)
+    requestAnimationFrame(pong)
+}
+pong()
+
+let xs = 200
+let ys = 384
+
+let score = document.getElementById("score")
+
+toCss("--xs", xs)
+toCss("--ys", ys)
+
+function touching(A, B){
+    let a = document.getElementById(A).getBoundingClientRect()
+    let b = document.getElementById(B).getBoundingClientRect()
+
+    return(
+        a.left < b.right &&
+        a.right > b.left &&
+        b.top < a.bottom &&
+        b.bottom > a.top
+    )
+}
+
+let speedX = 10
+let speedY = -2
+
+let p1s = 0
+let p2s = 0
+
+let touchingTop = 0
+
+function random(min, max){
+    return(Math.floor(Math.random()*(max-min+1))+min)
+}
+
+function movesquare(){
+    xs+=speedX
+    ys+=speedY
+    toCss("--xs", xs)
+    toCss("--ys", ys)
+
+    if(touching("you", "square")){
+        speedY = (ys-y)/20
+        speedX = (384-(y-ys))/-40
+
+        xs+=speedX
+        ys+=speedY
+
+        toCss("--xs", xs)
+        toCss("--ys", ys)
+    }
+
+    if(touching("enemy", "square")){
+        speedY = (ys-ye)/20
+        speedX = (384-(ye-ys))/40
+
+        xs+=speedX
+        ys+=speedY
+
+        toCss("--xs", xs)
+        toCss("--ys", ys)
+        speedX*=1.25
+        speedY*=1.25
+    }
+
+    if(touching("square", "top")){
+        speedY*=-1
+        touchingTop = 1
+        
+        ys+=speedY
+
+        toCss("--ys", ys)
+        speedX*=1.25
+        speedY*=1.25
+    }
+
+    if(touching("square", "bottom")){
+        speedY*=-1
+        touchingTop = 1
+        
+        ys+=speedY
+
+        toCss("--ys", ys)
+        speedX*=1.25
+        speedY*=1.25
+    }
+
+    if(1366<xs){
+        p1s+=1
+        xs=166
+        ys=384
+        speedX = 10
+        speedY = random(-3, 3)
+    }
+    if(xs<0){
+        p2s+=1
+        xs=1200
+        ys=384
+        speedX = -10
+        speedY = random(-3, 3)
+    }
+    toCss("--ys", ys)
+
+    score.textContent = p1s + "-" + p2s
+
+    requestAnimationFrame(movesquare)
+}
+movesquare()
+
+let statsJS = ""
+let statslist = []
+let statstxt = document.getElementById("stats")
+
+function stats(){
+    statslist = []
+
+    statsJS = ""
+
+    for(let i = 0; i<statslist.length; i++){
+        statsJS = statsJS + statslist[i] + "\n"
+    }
+    statstxt.textContent = statsJS
+
+    requestAnimationFrame(stats)
+}
+stats()
+
+</script>
