@@ -105,23 +105,23 @@ function toCss(id, value){
 function pong(){
     if(keys["ArrowUp"]){
         if(y<660){
-            y+=10
+            y+=speedplayers
         }
     }
     if(keys["ArrowDown"]){
         if(10<y){
-            y-=10
+            y-=speedplayers
         }
     }
 
     if(keys["w"]){
         if(ye<660){
-            ye+=10
+            ye+=speedplayers
         }
     }
     if(keys["s"]){
         if(10<ye){
-            ye-=10
+            ye-=speedplayers
         }
     }
 
@@ -165,7 +165,9 @@ let speedY = 0
 let p1s = 0
 let p2s = 0
 
-let speedincrease = 1.75
+let speedincrease = 1.8
+let speedroof = 1.4
+let speedplayers = 10
 
 let touchingTop = 0
 
@@ -210,8 +212,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=speedincrease*0.7
-        speedY*=speedincrease*0.7
+        speedX*=speedroof
+        speedY*=speedroof
     }
 
     if(touching("square", "bottom")){
@@ -221,8 +223,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=speedincrease*0.7
-        speedY*=speedincrease*0.7
+        speedX*=speedroof
+        speedY*=speedroof
     }
 
     if(1366<xs){
