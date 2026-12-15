@@ -54,6 +54,7 @@ body{
     height: 5px;
     background-color: white;
     position: fixed;
+    right: 0px;
 }
 
 #top{
@@ -62,6 +63,7 @@ body{
     height: 5px;
     background-color: white;
     position: fixed;
+    left: 0px;
 }
 
 #score{
@@ -149,13 +151,21 @@ function touching(A, B){
     )
 }
 
-let speedX = 10
-let speedY = -2
+let started = 0
+addEventListener("keydown", function(event){
+    if(event.key == " " && started == 0){
+        speedX = 10
+        speedY = random(-3, 3)
+        started = 1
+    }
+})
+let speedX = 0
+let speedY = 0
 
 let p1s = 0
 let p2s = 0
 
-let speedincrease = 1.5
+let speedincrease = 1.75
 
 let touchingTop = 0
 
@@ -200,8 +210,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=speedincrease
-        speedY*=speedincrease
+        speedX*=speedincrease*0.7
+        speedY*=speedincrease*0.7
     }
 
     if(touching("square", "bottom")){
@@ -211,8 +221,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=speedincrease
-        speedY*=speedincrease
+        speedX*=speedincrease*0.7
+        speedY*=speedincrease*0.7
     }
 
     if(1366<xs){
