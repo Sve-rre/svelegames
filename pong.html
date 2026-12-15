@@ -1,3 +1,5 @@
+<title>Pong</title>
+
 <div id="you"></div>
 <div id="enemy"></div>
 <div id="square"></div>
@@ -153,6 +155,8 @@ let speedY = -2
 let p1s = 0
 let p2s = 0
 
+let speedincrease = 1.5
+
 let touchingTop = 0
 
 function random(min, max){
@@ -185,8 +189,8 @@ function movesquare(){
 
         toCss("--xs", xs)
         toCss("--ys", ys)
-        speedX*=1.25
-        speedY*=1.25
+        speedX*=speedincrease
+        speedY*=speedincrease
     }
 
     if(touching("square", "top")){
@@ -196,8 +200,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=1.25
-        speedY*=1.25
+        speedX*=speedincrease
+        speedY*=speedincrease
     }
 
     if(touching("square", "bottom")){
@@ -207,8 +211,8 @@ function movesquare(){
         ys+=speedY
 
         toCss("--ys", ys)
-        speedX*=1.25
-        speedY*=1.25
+        speedX*=speedincrease
+        speedY*=speedincrease
     }
 
     if(1366<xs){
