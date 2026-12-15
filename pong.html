@@ -7,6 +7,8 @@
 <div id="top"></div>
 
 <h1 id="score"></h1>
+<h1 id="presspace"></h1>
+
 <p id="stats"></p>
 <p id="title">Pong by Sverre</p>
 
@@ -79,6 +81,14 @@ body{
     top: 25px;
     position: fixed;
     transform: translate(-50%, 0%);
+}
+
+#presspace{
+    color: white;
+    left: 50%;
+    bottom: 50%;
+    transform: translate(-50%, -50%);
+    position: fixed;
 }
 
 </style>
@@ -162,11 +172,11 @@ addEventListener("keydown", function(event){
 let speedX = 0
 let speedY = 0
 
-let p1s = 0
-let p2s = 0
+let p1s = 3
+let p2s = 1
 
 let speedincrease = 1.8
-let speedroof = 1.4
+let speedroof = 1.2
 let speedplayers = 10
 
 let touchingTop = 0
@@ -174,7 +184,26 @@ let touchingTop = 0
 function random(min, max){
     return(Math.floor(Math.random()*(max-min+1))+min)
 }
+let presspacevisable=0
+let presspacetext = document.getElementById("presspace")
 
+let presspace = setInterval(() =>{
+    if(presspacevisable == 0){
+        presspacevisable = 1
+        presspacetext.textContent = "Press space to start"
+        
+    } else {
+        presspacevisable = 0
+        presspacetext.textContent = ""
+    }
+
+    if(started == 1){
+        presspacevisable = 0
+        presspacetext.textContent = ""
+    }
+    
+
+}, 500)
 function movesquare(){
     xs+=speedX
     ys+=speedY
@@ -190,6 +219,8 @@ function movesquare(){
 
         toCss("--xs", xs)
         toCss("--ys", ys)
+        speedX*=speedincrease
+        speedY*=speedincrease
     }
 
     if(touching("enemy", "square")){
