@@ -1,4 +1,5 @@
 <title>Pong</title>
+<input id="select">
 
 <div id="you"></div>
 <div id="enemy"></div>
@@ -11,7 +12,8 @@
 
 <p id="stats"></p>
 <p id="title">Pong by Sverre</p>
-<p id="version">Version: 1</p>
+<p id="version">Update: 3</p>
+<p id="selectdiff">Undefined</p>
 
 <style>
 
@@ -95,10 +97,26 @@ body{
 #version{
     color: white;
     left: 50%;
-    top: 45px;
+    top: 50px;
     position: fixed;
     transform: translate(-50%, -50%);
 }
+
+#select{
+    left: 50%;
+    bottom: 50%;
+    position: fixed;
+    transform: translate(-50%, -50%);
+}
+
+#selectdiff{
+    left: 50%;
+    bottom: 344px;
+    position: fixed;
+    transform: translate(-50%, -50%);
+    color: white;
+}
+
 
 </style>
 
@@ -170,23 +188,26 @@ function touching(A, B){
     )
 }
 
+let speedincrease = 0
+let speedroof = 0
+let speedplayers = 0
+
 let started = 0
-addEventListener("keydown", function(event){
-    if(event.key == " " && started == 0){
-        speedX = 10
-        speedY = random(-3, 3)
-        started = 1
-    }
-})
+
+function spacepress(){
+
+
+
+    requestAnimationFrame(spacepress)
+}
+spacepress()
+
 let speedX = 0
 let speedY = 0
 
 let p1s = 0
 let p2s = 0
 
-let speedincrease = 1.8
-let speedroof = 1
-let speedplayers = 10
 
 let touchingTop = 0
 
@@ -213,6 +234,7 @@ let presspace = setInterval(() =>{
     
 
 }, 500)
+
 function movesquare(){
     xs+=speedX
     ys+=speedY
@@ -220,8 +242,8 @@ function movesquare(){
     toCss("--ys", ys)
 
     if(touching("you", "square")){
-        speedY = (ys-y)/20
-        speedX = (384-(y-ys))/-40
+        speedY = (ys-y-50)/20
+        speedX = (384-(y-ys-50))/-40
 
         xs+=speedX
         ys+=speedY
@@ -233,8 +255,8 @@ function movesquare(){
     }
 
     if(touching("enemy", "square")){
-        speedY = (ys-ye)/20
-        speedX = (384-(ye-ys))/40
+        speedY = (ys-ye-50)/20
+        speedX = (384-(ye-ys-50))/40
 
         xs+=speedX
         ys+=speedY
@@ -285,6 +307,8 @@ function movesquare(){
 
     score.textContent = p1s + "-" + p2s
 
+
+
     requestAnimationFrame(movesquare)
 }
 movesquare()
@@ -296,6 +320,7 @@ let statstxt = document.getElementById("stats")
 function stats(){
     statslist = []
 
+
     statsJS = ""
 
     for(let i = 0; i<statslist.length; i++){
@@ -306,5 +331,68 @@ function stats(){
     requestAnimationFrame(stats)
 }
 stats()
+
+let input = document.getElementById("select")
+input.value = 1
+let selectdiff = document.getElementById("selectdiff")
+
+let difficulities = []
+difficulities.push("easy")
+difficulities.push("normal")
+difficulities.push("hard")
+difficulities.push("insane")
+difficulities.push("extreme")
+
+function inputfunction(){
+    requestAnimationFrame(inputfunction)
+
+    if(input.value>5){
+        input.value = 5
+    }
+    if(input.value<1 && input.value!=""){
+        input.value = 1
+    }
+    selectdiff.textContent = difficulities[input.value-1]
+
+    if(started == 1){
+        selectdiff.textContent = ""
+        input.style.visibility="hidden";
+    }
+
+    if(keys[" "]){
+        speedX = 10
+        speedY = random(-3, 3)
+        started = 1
+
+        if(input.value == 1){
+            speedincrease = 1.1
+            speedroof = 1
+            speedplayers = 10
+        }
+        if(input.value == 2){
+            speedincrease = 1.4
+            speedroof = 1.3
+            speedplayers = 10
+        }
+        if(input.value == 3){
+            speedincrease = 1.8
+            speedroof = 1.2
+            speedplayers = 10
+        }
+        if(input.value == 4){
+            speedincrease = 2.5
+            speedroof = 1.5
+            speedplayers = 15
+        }
+        if(input.value == 5){
+            speedincrease = 3
+            speedroof = 2
+            speedplayers = 20
+        }
+
+    }
+
+}
+inputfunction()
 
 </script>
