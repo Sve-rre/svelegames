@@ -12,7 +12,7 @@
 
 <p id="stats"></p>
 <p id="title">Pong by Sverre</p>
-<p id="version">Update: 3</p>
+<p id="version">Update: 4</p>
 <p id="selectdiff">Undefined</p>
 
 <style>
@@ -236,6 +236,9 @@ let presspace = setInterval(() =>{
 }, 500)
 
 function movesquare(){
+    if(50<speedX){
+        speedX = 49
+    }
     xs+=speedX
     ys+=speedY
     toCss("--xs", xs)
@@ -381,12 +384,12 @@ function inputfunction(){
         }
         if(input.value == 4){
             speedincrease = 2.5
-            speedroof = 1.5
+            speedroof = 1.2
             speedplayers = 15
         }
         if(input.value == 5){
             speedincrease = 3
-            speedroof = 2
+            speedroof = 1.2
             speedplayers = 20
         }
 
