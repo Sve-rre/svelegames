@@ -345,12 +345,17 @@ difficulities.push("normal")
 difficulities.push("hard")
 difficulities.push("insane")
 difficulities.push("extreme")
+difficulities.push("extreme+")
+difficulities.push("extreme++")
+difficulities.push("extreme#")
+difficulities.push("roof destroyer")
+difficulities.push("human limit.")
 
 function inputfunction(){
     requestAnimationFrame(inputfunction)
 
-    if(input.value>5){
-        input.value = 5
+    if(input.value>difficulities.length){
+        input.value = difficulities.length
     }
     if(input.value<1 && input.value!=""){
         input.value = 1
@@ -391,6 +396,31 @@ function inputfunction(){
             speedincrease = 3
             speedroof = 1.2
             speedplayers = 20
+        }
+        if(input.value == 6){
+            speedincrease = 3.5
+            speedroof = 1.5
+            speedplayers = 25
+        }
+        if(input.value == 7){
+            speedincrease = 3.8
+            speedroof = 1.7
+            speedplayers = 25
+        }
+        if(input.value == 8){
+            speedincrease = 5
+            speedroof = 1.5
+            speedplayers = 35
+        }
+        if(input.value == 9){
+            speedincrease = 3
+            speedroof = 2.5
+            speedplayers = 30
+        }
+        if(input.value == 10){
+            speedincrease = 5
+            speedroof = 1.8
+            speedplayers = 40
         }
 
     }
