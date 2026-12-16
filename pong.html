@@ -12,7 +12,7 @@
 
 <p id="stats"></p>
 <p id="title">Pong by Sverre</p>
-<p id="version">Update: 4</p>
+<p id="version">Update: 5</p>
 <p id="selectdiff">Undefined</p>
 
 <style>
@@ -236,8 +236,11 @@ let presspace = setInterval(() =>{
 }, 500)
 
 function movesquare(){
-    if(50<speedX){
-        speedX = 49
+    if(50<Math.abs(speedX)){
+        speedX = (Math.abs(speedX)/speedX)*50
+    }
+    if(50<Math.abs(speedY)){
+        speedY = (Math.abs(speedY)/speedY)*50
     }
     xs+=speedX
     ys+=speedY
